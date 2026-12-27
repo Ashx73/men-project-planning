@@ -219,8 +219,9 @@ Your application must have full CRUD functionality for at least one of your addi
 - **Delete:** Remove existing data.
 
 **Which model will have full CRUD functionality?**
+
 **LeaveRequest**:
-**Create:** Add new Leave request .
+-**Create:** Add new Leave request .
 - **Read:** View existing Leave requests.
 - **Update:** Change existing Leave requests.
 - **Delete:** Remove existing (pending) Leave requests.
