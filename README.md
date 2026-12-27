@@ -45,26 +45,26 @@ Remember that every idea will also include the existing User schema.
 
 Come up with three potential project ideas:
 
-- Idea 1:
-- Idea 2:
-- Idea 3:
+- Idea 1: **Leave Request Portal** (User, Leave Requests, and Manager Comments/Notes)
+- Idea 2: **Employee Onboarding Tracker** (User, Onboarding Checklists, and Tasks)
+- Idea 3: **Job Application Tracker:** Applications and interviews
 
 ## 2. Choose a Project
 
 **What is your application about?**
-
+A Leave Request Portal (HR Management System) where employees can submit, track, and manage their time-off requests, and HR managers can review and update their status.
 
 **Who would use your application?**
-
+Employees who need to request time off and HR/Managers who need to approve, reject, and track team absences.
 
 **What problem does your application solve, or what does it help users accomplish?**
-
+It replaces messy email threads and Excel sheets with a centralized, organized system to submit leave requests, check their real-time approval status, and keep clear communication notes on each request.
 
 **What are three things users should be able to do in your application?**
 
--
--
--
+- Submit a new leave request (Annual, Sick, Emergency, etc.) with start and end dates.
+- View, edit, or cancel their pending leave requests.
+- Add comments/notes to a request and update its status (Pending, Approved, Rejected).
 
 ## 3. Brainstorm Your Data
 
@@ -107,7 +107,7 @@ Mongoose allows us to limit the accepted values of a String or Number field usin
 
 You don't need to know how to write an `enum` yet. Just consider whether any of your fields should have a limited set of possible values.
 
-### Your First Additional Schema
+### Your First Additional Schema : LeaveRequest
 
 **What details do you need to store?**
 
@@ -121,21 +121,22 @@ For example:
 
 Your fields:
 
--
--
--
--
--
+- leaveType — String (enum: Annual, Sick, Emergency, Unpaid)
+- startDate — Date
+- endDate — Date
+- reason — String
+- status — String (enum: Pending, Approved, Rejected)
+- employee — ObjectId (References the User who submitted the request)
 
-### Your Second Additional Schema
+### Your Second Additional Schema : Comment
 
 **What details do you need to store?**
 
--
--
--
--
--
+- text — String (e.g., "Please hand over your tasks before leaving" or "Doctor's note attached")
+
+- author — ObjectId (References the User who wrote the comment)
+
+- createdAt — Date 
 
 ## 4. Think About Your User Schema 
 
@@ -157,7 +158,11 @@ Keep the existing username and password fields, but feel free to add more!
 
 **What additional information, if any, would you like to store about your users? (Put NONE if you don't want to change the User schema at all)**
 
--
+- fullName — String
+- department — String (e.g., HR, IT, Sales, Finance)
+- jobTitle — String
+- leaveBalance — Number (e.g., remaining annual leave days)
+- role — String (enum: Employee, Manager, HR_Admin)
 
 ### User Roles (Optional)
 
@@ -179,10 +184,14 @@ Other applications might have roles such as:
 You are not required to implement multiple roles. Many applications work perfectly well with just one type of user.
 
 **Would your application benefit from different user roles?**
-
+Yes.
 
 **If yes, what would those roles be, and what could each role do?**
+**Employee**: Can create, view, edit (while pending), and delete their own leave requests, and add comments to them.
 
+**Manager**: Can view leave requests for all employees under their department, approve or reject them, and add review comments.
+
+**HR_Admin**: Can view all employees' leave requests across the company, and edit or delete them.
 
 ## 5. Think About Relationships
 
@@ -195,12 +204,10 @@ These relationships allowed us to identify which user a particular piece of data
 Your application must also have at least one relationship between an additional schema and the User schema.
 
 **Which of your schemas will be related to the User schema?**
-
+Both LeaveRequest (via employee) and Comment (via author).
 
 **Describe the relationship in a sentence.**
-
-For example: Each maintenance request belongs to the user who submitted it.
-
+Each leave request belongs to the employee (User) who submitted it, and each comment belongs to the User (employee, manager, or HR admin) who wrote it.
 
 ## 6. Think About Functionality and Permissions
 
@@ -212,10 +219,18 @@ Your application must have full CRUD functionality for at least one of your addi
 - **Delete:** Remove existing data.
 
 **Which model will have full CRUD functionality?**
-
+**LeaveRequest**:
+**Create:** Add new Leave request .
+- **Read:** View existing Leave requests.
+- **Update:** Change existing Leave requests.
+- **Delete:** Remove existing (pending) Leave requests.
 
 **What actions should require a user to be signed in?**
-
+All core actions protected by isSignedIn: 
+- employees can create, edit (while pending), and delete their own requests.
+- managers can view and approve/reject requests for their department.
+- HR admins can view, edit, and delete all requests.
+and all signed-in users can add comments to requests they have access to.
 
 
 ## 7. Choose a Visual Theme
@@ -234,13 +249,15 @@ For example:
 - Dark and futuristic
 
 **Which style would suit your application?**
-
+Professional, clean, minimal, and modern (easy to scan like a corporate HR dashboard).
 
 **What colors would you like to use?**
-
+**Primary**: Deep Navy Blue or Slate Gray (professionalism & trust)
+**Background**: Soft Off-White / Light Gray
+**Status Badges**: Green (Approved), Amber/Yellow (Pending), Red (Rejected)
 
 **Are there any websites or applications that inspire you?**
-
+Odoo.
 
 You do not need to create a wireframe or choose exact colors yet.
 
@@ -268,11 +285,11 @@ You don't need to know how these services work yet. Keep in mind that some publi
 
 **Are there any additional features or APIs you would be interested in exploring?**
 
--
--
+- Image/File Upload API (Cloudinary): Allow employees to upload medical certificates for sick leave.
+- Email Notification Service (Nodemailer): Automatically email the department manager when a new request is submitted, and notify the employee and HR admin when it is approved or rejected.
 
 **How would these features benefit your application's users?**
-
+Uploading medical notes reduces paperwork over email, and automatic notifications keep employees, managers, and HR updated without needing to refresh the dashboard constantly.
 
 ## 9. Start Thinking About User Stories
 
@@ -292,6 +309,6 @@ Write three possible user stories for your application.
 
 If you are considering multiple user roles, remember to think about each type of user.
 
-1.
-2.
-3.
+1. As an employee, I want to submit, edit (while pending), or cancel a leave request so that I can manage my time-off plans.
+2. As a manager, I want to view leave requests for employees in my department and approve or reject them with a comment so that I can manage my team's schedule.
+3. As an HR admin, I want to view, edit, and delete all employees' leave requests across the company so that I can maintain accurate records.
